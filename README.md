@@ -77,6 +77,26 @@ Settings that matter:
 | RAW format | **RAW16** | the HAL only exposes RAW16, not RAW10 |
 | Hexagon DSP | **off** | that's Qualcomm hardware; this is MediaTek |
 | Black level | **64** | the sensor's actual black level |
+| High resolution viewfinder | **on** | off by default; without it the viewfinder runs at 640×480 and looks blurry |
+
+### Blurry viewfinder
+
+If the live preview looks low-resolution, it is GCam's choice, not the patch. With **High
+resolution viewfinder** off (the default in R18F1), GCam uses its low-res viewfinder selector and
+asks for a 640×480 preview even though the HAL advertises preview sizes up to 4080×3072. Turning
+it on raises the preview to 1280×960. RAW16 capture is unaffected either way.
+
+To see what GCam actually requested:
+
+```
+adb logcat -d | grep 'configureStreams\] Stream{'
+```
+
+The `IMPLEMENTATION_DEFINED` stream is the viewfinder.
+
+> When setting it by editing GCam's `shared_prefs` directly, store it as a string
+> (`<string name="pref_vfres_key">1</string>`), like every other switch in that port. A
+> `<boolean>` makes GCam crash on launch with a `ClassCastException`.
 
 The HAL allows **one open camera at a time**, so GCam features that open two cameras simultaneously
 will not work.
